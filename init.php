@@ -14,3 +14,6 @@ if (!$config) {
 }
 
 $dbConnection = dbConnect($config['db']);
+
+$isAuth = rand(0, 1);
+$userName = 'Дмитрий';

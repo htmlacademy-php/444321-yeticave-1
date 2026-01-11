@@ -96,7 +96,7 @@ function getCategories(mysqli $connect): array|false
  */
 function getLots(mysqli $connect): array|false
 {
-    $sql = 'SELECT l.title, l.start_price, l.img_url, l.created_at, l.end_date, c.title as category FROM lots l LEFT JOIN categories c ON l.category_id = c.id WHERE l.end_date > NOW() AND l.winner_id IS NULL ORDER BY l.created_at DESC';
+    $sql = 'SELECT l.id, l.title, l.start_price, l.img_url, l.created_at, l.end_date, c.title as category FROM lots l LEFT JOIN categories c ON l.category_id = c.id WHERE l.end_date > NOW() AND l.winner_id IS NULL ORDER BY l.created_at DESC';
     $query = mysqli_query($connect, $sql);
 
     if (!$query) {
@@ -104,4 +104,25 @@ function getLots(mysqli $connect): array|false
     }
 
     return mysqli_fetch_all($query, MYSQLI_ASSOC);
+}
+
+/**
+ * Получает информацию о конкретном лоте по его ID
+ * @param mysqli $connect
+ * @param int $lotId
+ * @return array|false|null
+ */
+function getLotById(mysqli $connect, int $lotId): array|false|null
+{
+    $sql = 'SELECT l.*, c.title as category FROM lots l LEFT JOIN categories c ON l.category_id = c.id WHERE l.id = ?';
+    $stmt = dbGetPrepareStmt($connect, $sql, [$lotId]);
+    $result = mysqli_stmt_execute($stmt);
+
+    if (!$result) {
+        return false;
+    }
+
+    $res = mysqli_stmt_get_result($stmt);
+
+    return mysqli_fetch_assoc($res);
 }

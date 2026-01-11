@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/init.php';
+/** @var string $userName */
+/** @var bool $isAuth */
 
-$isAuth = rand(0, 1);
-$userName = 'Дмитрий'; // укажите здесь ваше имя
+require_once __DIR__ . '/init.php';
 
 /** @var mysqli $dbConnection */
 if ($dbConnection == false) {
@@ -11,13 +11,13 @@ if ($dbConnection == false) {
 
 $categories = getCategories($dbConnection);
 
-if (!$categories) {
+if ($categories === false) {
     exit('Не удалось получить категории лотов');
 }
 
 $lots = getLots($dbConnection);
 
-if (!$lots) {
+if ($lots === false) {
     exit('Не удалось получить лоты');
 }
 
