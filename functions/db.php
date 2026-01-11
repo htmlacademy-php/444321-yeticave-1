@@ -126,3 +126,32 @@ function getLotById(mysqli $connect, int $lotId): array|false|null
 
     return mysqli_fetch_assoc($res);
 }
+
+/**
+ * Добавляет новый лот в базу данных
+ * @param mysqli $connect
+ * @param array $lotData
+ * @return int|false ID созданного лота или false в случае ошибки
+ */
+function addLot(mysqli $connect, array $lotData): int|false
+{
+    $sql = 'INSERT INTO lots (title, description, img_url, start_price, end_date, bid_step, category_id, author_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+    $stmt = dbGetPrepareStmt($connect, $sql, [
+        $lotData['title'],
+        $lotData['description'],
+        $lotData['img_url'],
+        $lotData['start_price'],
+        $lotData['end_date'],
+        $lotData['bid_step'],
+        $lotData['category_id'],
+        $lotData['author_id']
+    ]);
+
+    $result = mysqli_stmt_execute($stmt);
+
+    if (!$result) {
+        return false;
+    }
+
+    return mysqli_insert_id($connect);
+}
