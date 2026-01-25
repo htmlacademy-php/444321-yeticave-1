@@ -21,7 +21,7 @@ $currentPrice = $lot['start_price'];
     <div class="lot-item__right">
       <div class="lot-item__state">
         <div class="lot-item__timer timer <?= $isFinishing ? 'timer--finishing' : '' ?>">
-          <?= $hours . ':' . $minutes ?>
+            <?= $hours . ':' . $minutes ?>
         </div>
         <div class="lot-item__cost-state">
           <div class="lot-item__rate">
@@ -29,7 +29,7 @@ $currentPrice = $lot['start_price'];
             <span class="lot-item__cost"><?= getFormatPrice($currentPrice) ?></span>
           </div>
           <div class="lot-item__min-cost">
-            Мин. ставка <span><?= getFormatPrice($currentPrice + $lot['bid_step']) ?> р</span>
+            Мин. ставка <span><?= getFormatPrice($currentPrice + $lot['bid_step']) ?></span>
           </div>
         </div>
         <form class="lot-item__form" action="https://echo.htmlacademy.ru" method="post" autocomplete="off">

@@ -5,7 +5,7 @@
 require_once __DIR__ . '/init.php';
 
 /** @var mysqli $dbConnection */
-if ($dbConnection == false) {
+if (!$dbConnection) {
     exit('Не удалось подключиться к базе данных');
 }
 
@@ -35,6 +35,7 @@ $layout = includeTemplate('layout.php',
         'isAuth' => $isAuth,
         'content' => $content,
         'categories' => $categories,
+        'cssClass' => 'container',
     ]
 );
 
