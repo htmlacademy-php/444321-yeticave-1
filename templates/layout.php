@@ -4,6 +4,7 @@
 /** @var string $userName */
 /** @var string $content */
 /** @var array $categories */
+/** @var string $cssClass */
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -27,7 +28,7 @@
         <input type="search" name="search" placeholder="Поиск лота">
         <input class="main-header__search-btn" type="submit" name="find" value="Найти">
       </form>
-      <a class="main-header__add-lot button" href="pages/add-lot.html">Добавить лот</a>
+      <a class="main-header__add-lot button" href="/add.php">Добавить лот</a>
 
       <nav class="user-menu">
           <?php if ($isAuth === 1) : ?>
@@ -51,7 +52,7 @@
     </div>
   </header>
 
-  <main class="container"><?= $content ?? ''; ?></main>
+  <main class="<?= $cssClass ?>"><?= $content ?? ''; ?></main>
 </div>
 
 <footer class="main-footer">

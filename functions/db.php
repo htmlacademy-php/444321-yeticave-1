@@ -128,30 +128,21 @@ function getLotById(mysqli $connect, int $lotId): array|false|null
 }
 
 /**
- * Добавляет новый лот в базу данных
+ * Сохраняет лот
  * @param mysqli $connect
- * @param array $lotData
- * @return int|false ID созданного лота или false в случае ошибки
+ * @param array $data
+ * @return bool|int
  */
-function addLot(mysqli $connect, array $lotData): int|false
+function addLot(mysqli $connect, array $data): bool|int
 {
-    $sql = 'INSERT INTO lots (title, description, img_url, start_price, end_date, bid_step, category_id, author_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
-    $stmt = dbGetPrepareStmt($connect, $sql, [
-        $lotData['title'],
-        $lotData['description'],
-        $lotData['img_url'],
-        $lotData['start_price'],
-        $lotData['end_date'],
-        $lotData['bid_step'],
-        $lotData['category_id'],
-        $lotData['author_id']
-    ]);
+    $sql = 'INSERT INTO `lots` (`title`, `category_id`, `description`,  `start_price`, `bid_step`, `end_date`, `img_url` , `author_id`) VALUES (?, ? , ?, ?, ?, ?, ?, ?)';
+    $stmt = dbGetPrepareStmt($connect, $sql, $data);
+    mysqli_stmt_execute($stmt);
+    $id = mysqli_stmt_insert_id($stmt);
 
-    $result = mysqli_stmt_execute($stmt);
-
-    if (!$result) {
+    if (!$id) {
         return false;
     }
 
-    return mysqli_insert_id($connect);
+    return $id;
 }

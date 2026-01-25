@@ -111,10 +111,13 @@ function getFormatPrice(int $price): string {
  * Пример:
  * Дано: текущая дата/время: 2019-10-10 14:31; дата истечения лота: 2019-10-11.
  * Результат: get_dt_range("2019-10-11"); // [09, 29]
+ * @param string $fromDate
+ * @param string $toDate
+ * @return array
  */
-function getDateRange(string $toDate): array
+function getDateRange(string $toDate, string $fromDate = 'now'): array
 {
-    $startDate = strtotime('now');
+    $startDate = strtotime($fromDate);
     $finishDate = strtotime($toDate);
     $diff = $finishDate - $startDate;
 
@@ -140,5 +143,85 @@ function getDateRange(string $toDate): array
         $minutes = str_pad($minutes, 2, "0", STR_PAD_LEFT);
 
         return [$hours, $minutes];
+    }
+}
+
+/**
+ * @param array $data
+ * @param array $file
+ * @return bool|array
+ */
+function validateFormAddLot(array $data, array $file): bool|array
+{
+    $errors = [];
+    $required = [
+        'lot-name',
+        'category',
+        'message',
+        'lot-rate',
+        'lot-step',
+        'lot-date',
+    ];
+
+    $lotImg = $file['lot-img'] ?? '';
+    $lotRate = $data['lot-rate'] ? trim($data['lot-rate']) : '';
+    $lotStep = $data['lot-step'] ? trim($data['lot-step']) : '';
+    $lotDate = $data['lot-date'] ? trim($data['lot-date']) : '';
+
+    // Проверка на заполнение полей
+    foreach ($required as $item) {
+        $trimValue = trim($data[$item]);
+
+        if (empty($trimValue)) {
+            $errors[$item] = 'Поле лобязательно для заполнения';
+        }
+    }
+
+    // Проверка файла
+    if (!empty($lotImg)) {
+        if ($lotImg['type'] !== 'image/png' && $lotImg['type'] !== 'image/jpeg') {
+            $errors['lot-img'] = 'Допустимые форматы файлов: jpg, jpeg, png';
+        } else if ($lotImg['size'] > 2 * 1024 * 1024) {
+            $errors['lot-img'] = 'Допустимый размер файла 2Мб.';
+        }
+    } else {
+        $errors['lot-img'] = 'Загрузите файл';
+    }
+
+    if (!is_numeric($lotRate) || $lotRate < 0 || !ctype_digit($lotRate)) {
+        $errors['lot-rate'] = 'Начальная цена должна быть целым числом больше 0';
+    }
+
+    if (!is_numeric($lotStep) || $lotStep < 0 || !ctype_digit($lotStep)) {
+        $errors['lot-step'] = 'Шаг ставки должен быть целым числом больше 0';
+    }
+
+    if (!isDateValid($lotDate)) {
+        $errors['lot-date'] = 'Дата завершения должна быть датой в формате «ГГГГ-ММ-ДД»';
+    } else {
+        $dtRange = getDateRange($lotDate . '23:59:59');
+
+        if ($dtRange[0] < 24) {
+            $errors['lot-date'] = 'Дата завершения должна больше текущей даты';
+        }
+    }
+
+    return $errors;
+}
+
+/**
+ * @param array $file
+ * @return bool|string
+ */
+function uploadFile(array $file): bool|string
+{
+    $current_path = $file['tmp_name'];
+    $filename = $file['name'];
+    $new_path = __DIR__ . '/../uploads/' . $filename;
+
+    if (move_uploaded_file($current_path, $new_path)) {
+        return '/uploads/' . $filename;
+    } else {
+        return false;
     }
 }
